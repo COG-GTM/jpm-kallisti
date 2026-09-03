@@ -156,13 +156,53 @@ KALLISTI_AUTH_CLIENT_SECRET = os.getenv('KALLISTI_AUTH_CLIENT_SECRET', '')
 KALLISTI_AUTH_CLIENT_APP_NAME = os.getenv('KALLISTI_AUTH_CLIENT_APP_NAME',
                                           'Kallisti')
 
-# Custom authentication can be configured
-from kallisticore.authentication import DefaultAuthentication  # noqa: E402
-KALLISTI_API_AUTH_CLASS = DefaultAuthentication
+# kallisti-core reads the JWKS endpoint from KALLISTI_AUTH_JWKS_URL.
+KALLISTI_AUTH_JWKS_URL = KALLISTI_AUTH_JWKS_URI
 
-# Custom permission class can be configured
+# Authentication / permission classes protecting the chaos API. Both can be
+# overridden with a dotted path via environment variables. The API fails
+# closed: JWT verification must be configured (KALLISTI_AUTH_JWKS_URI and
+# KALLISTI_AUTH_JWT_AUDIENCE) or a custom authentication class supplied, and
+# the permissive kallisti-core defaults are refused unless
+# KALLISTI_ALLOW_UNAUTHENTICATED_API=true is set explicitly.
+from django.core.exceptions import ImproperlyConfigured  # noqa: E402
+from django.utils.module_loading import import_string  # noqa: E402
+from kallisticore.authentication import (  # noqa: E402
+    DefaultAuthentication, ExternalJWTAuthentication)
 from kallisticore.permissions import DefaultUserPermission  # noqa: E402
-KALLISTI_API_PERMISSION_CLASS = DefaultUserPermission
+
+KALLISTI_ALLOW_UNAUTHENTICATED_API = os.getenv(
+    'KALLISTI_ALLOW_UNAUTHENTICATED_API', 'false').lower() in (
+        '1', 'true', 'yes')
+
+KALLISTI_API_AUTH_CLASS = import_string(os.getenv(
+    'KALLISTI_API_AUTH_CLASS',
+    'kallisticore.authentication.ExternalJWTAuthentication'))
+KALLISTI_API_PERMISSION_CLASS = import_string(os.getenv(
+    'KALLISTI_API_PERMISSION_CLASS',
+    'kallisti.permissions.AuthenticatedUserPermission'))
+
+if not KALLISTI_ALLOW_UNAUTHENTICATED_API:
+    _jwt_configured = bool(KALLISTI_AUTH_JWKS_URI
+                           and KALLISTI_AUTH_JWT_AUDIENCE)
+    if KALLISTI_API_AUTH_CLASS is ExternalJWTAuthentication \
+            and not _jwt_configured:
+        raise ImproperlyConfigured(
+            'KALLISTI_AUTH_JWKS_URI and KALLISTI_AUTH_JWT_AUDIENCE must be '
+            'set to protect the Kallisti API with JWT verification, or '
+            'KALLISTI_API_AUTH_CLASS must point to a custom authentication '
+            'class. See docs/access-control.md.')
+    if KALLISTI_API_AUTH_CLASS is DefaultAuthentication \
+            and not (KALLISTI_AUTH_JWT_TOKEN_URL and _jwt_configured):
+        raise ImproperlyConfigured(
+            'kallisticore.authentication.DefaultAuthentication accepts every '
+            'request as anonymous_user unless KALLISTI_AUTH_JWT_TOKEN_URL, '
+            'KALLISTI_AUTH_JWKS_URI and KALLISTI_AUTH_JWT_AUDIENCE are set.')
+    if KALLISTI_API_PERMISSION_CLASS is DefaultUserPermission:
+        raise ImproperlyConfigured(
+            'kallisticore.permissions.DefaultUserPermission grants access to '
+            'every request; use kallisti.permissions.'
+            'AuthenticatedUserPermission or a custom permission class.')
 
 # module map
 KALLISTI_MODULE_MAP = {

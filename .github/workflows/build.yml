@@ -13,6 +13,9 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
         python-version: [3.9]
     runs-on: ${{ matrix.os }}
+    env:
+      KALLISTI_AUTH_JWKS_URI: https://issuer.example.test/.well-known/jwks.json
+      KALLISTI_AUTH_JWT_AUDIENCE: kallisti-tests
     steps:
       - uses: actions/checkout@v2
       - name: Set up Python ${{ matrix.python-version }}
