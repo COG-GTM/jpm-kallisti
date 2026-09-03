@@ -12,9 +12,15 @@ external identity providers.
 
 > **Note**
 >
-> Without setting up any of these options, Kallisti API is NOT protected by
-> default. Authentication setup is strongly recommended before deploying
-> Kallisti with the credentials for chaos tests.
+> Kallisti fails closed: the process refuses to start unless JWT verification
+> is configured (`KALLISTI_AUTH_JWKS_URI` and `KALLISTI_AUTH_JWT_AUDIENCE`) or
+> a custom authentication class is supplied through `KALLISTI_API_AUTH_CLASS`.
+> Requests that do not carry an authenticated user are rejected by the default
+> permission class `kallisti.permissions.AuthenticatedUserPermission`.
+>
+> For local development only, `KALLISTI_ALLOW_UNAUTHENTICATED_API=true`
+> disables these startup checks. Never set it where Kallisti holds credentials
+> for chaos tests.
 
 ## Built-in JWT Verification Authentication Class 
 
@@ -48,14 +54,11 @@ API, a custom authentication class can be used.
 
 #### How to Setup
 
-The custom authentication class needs to be imported and specified as below in
-`kallisti/config/settings.py`:
+Export the dotted path of the custom authentication class as
+`KALLISTI_API_AUTH_CLASS` for Kallisti's process:
 
 ```
-import MyCustomAuthClass
-...
-# Custom authentication class
-KALLISTI_API_AUTH_CLASS = MyCustomAuthClass
+export KALLISTI_API_AUTH_CLASS=mypackage.auth.MyCustomAuthClass
 ```
 
 The parameters for configuring the authentication on Swagger UI can also be used
@@ -63,12 +66,9 @@ for the case of custom authentication class.
 
 ## Additional Permission
 
-If more granular access control is desired, a custom permission class can be
-specified in `kallisti/config/settings.py` as below:
+If more granular access control is desired, export the dotted path of a custom
+permission class as `KALLISTI_API_PERMISSION_CLASS`:
 
 ```
-import MyCustomPermissionClass
-...
-# Custom permission class
-# KALLISTI_API_PERMISSION_CLASS = MyCustomPermissionClass
+export KALLISTI_API_PERMISSION_CLASS=mypackage.permissions.MyCustomPermissionClass
 ```
