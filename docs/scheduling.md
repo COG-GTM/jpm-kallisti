@@ -8,6 +8,8 @@ It is assumed that you have created an experiment to be scheduled. Please
 refer to our tech primer documents to find out how to create experiments.
 
 1. Go to Swagger UI of your deployed Kallisti application.
+   Authorize with the `Authorize` button first; see
+   [access control](access-control.md).
 2. Go to `experiment` > `POST /experiment/{experiment_id}/schedule`
 3. Press `Try it out` button.
 4. Enter the `ID of your experiment` which is retrievable from

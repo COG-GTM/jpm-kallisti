@@ -70,8 +70,9 @@ on Kubernetes.
 ##### Authorize
 
 You can authorize yourself by using the authorization prompt after clicking the
-`Authorize` button on the right top of Swagger UI. (This step is not required
-for the local testing without the access control on Kallisti API.)
+`Authorize` button on the right top of Swagger UI. This step is required:
+Kallisti API rejects unauthenticated requests, so set up
+[access control](access-control.md) first, including for local testing.
 
 ##### Create an Experiment
 
