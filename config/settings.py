@@ -156,13 +156,26 @@ KALLISTI_AUTH_CLIENT_SECRET = os.getenv('KALLISTI_AUTH_CLIENT_SECRET', '')
 KALLISTI_AUTH_CLIENT_APP_NAME = os.getenv('KALLISTI_AUTH_CLIENT_APP_NAME',
                                           'Kallisti')
 
-# Custom authentication can be configured
-from kallisticore.authentication import DefaultAuthentication  # noqa: E402
-KALLISTI_API_AUTH_CLASS = DefaultAuthentication
+# Custom authentication can be configured. The default verifies JWTs with
+# KALLISTI_AUTH_JWKS_URI / KALLISTI_AUTH_JWT_AUDIENCE and rejects every
+# request until both are set.
+from kallisti.authentication import JWTAuthentication  # noqa: E402
+KALLISTI_API_AUTH_CLASS = JWTAuthentication
 
 # Custom permission class can be configured
-from kallisticore.permissions import DefaultUserPermission  # noqa: E402
-KALLISTI_API_PERMISSION_CLASS = DefaultUserPermission
+from kallisti.permissions import IsAuthenticatedUser  # noqa: E402
+KALLISTI_API_PERMISSION_CLASS = IsAuthenticatedUser
+
+# Applies to API views that do not set their own classes, such as
+# kallisticore's trial stop view and the API root.
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        KALLISTI_API_AUTH_CLASS.__module__ + '.' +
+        KALLISTI_API_AUTH_CLASS.__qualname__,),
+    'DEFAULT_PERMISSION_CLASSES': (
+        KALLISTI_API_PERMISSION_CLASS.__module__ + '.' +
+        KALLISTI_API_PERMISSION_CLASS.__qualname__,),
+}
 
 # module map
 KALLISTI_MODULE_MAP = {
