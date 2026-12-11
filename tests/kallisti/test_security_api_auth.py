@@ -116,6 +116,28 @@ class TestChaosApiRequiresAuthentication(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
+    @override_settings(KALLISTI_AUTH_JWKS_URI='https://idp.example/jwks',
+                       KALLISTI_AUTH_JWT_AUDIENCE='kallisti')
+    def test_api_root_accepts_verified_bearer_token(self):
+        self.client.credentials(HTTP_AUTHORIZATION='Bearer a.b.c')
+
+        with mock.patch('kallisti.authentication.JwtHandler') as handler:
+            handler.return_value.decode.return_value = {
+                'sub': 'alice', 'aud': 'kallisti', 'exp': 4102444800}
+            response = self.client.get(reverse('api-root'))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_unauthenticated_api_root_is_rejected(self):
+        response = self.client.get(reverse('api-root'))
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_swagger_schema_stays_public(self):
+        response = self.client.get('/swagger.json')
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
 
 class TestIsAuthenticatedUser(APITestCase):
 

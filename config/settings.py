@@ -166,11 +166,15 @@ KALLISTI_API_AUTH_CLASS = JWTAuthentication
 from kallisti.permissions import IsAuthenticatedUser  # noqa: E402
 KALLISTI_API_PERMISSION_CLASS = IsAuthenticatedUser
 
-# Applies to API views that do not set their own permission classes, such as
-# kallisticore's trial stop view.
+# Applies to API views that do not set their own classes, such as
+# kallisticore's trial stop view and the API root.
 REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        KALLISTI_API_AUTH_CLASS.__module__ + '.' +
+        KALLISTI_API_AUTH_CLASS.__qualname__,),
     'DEFAULT_PERMISSION_CLASSES': (
-        'kallisti.permissions.IsAuthenticatedUser',),
+        KALLISTI_API_PERMISSION_CLASS.__module__ + '.' +
+        KALLISTI_API_PERMISSION_CLASS.__qualname__,),
 }
 
 # module map

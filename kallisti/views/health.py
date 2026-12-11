@@ -4,6 +4,7 @@ from rest_framework.views import APIView
 
 
 class HealthAPI(APIView):
+    authentication_classes = ()
     permission_classes = (AllowAny,)
 
     def get(self, request):

@@ -7,6 +7,7 @@ from django.conf import settings
 
 
 class InfoAPI(APIView):
+    authentication_classes = ()
     permission_classes = (AllowAny,)
 
     def get(self, request):
