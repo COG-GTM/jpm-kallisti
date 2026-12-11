@@ -72,8 +72,8 @@ class TestChaosApiRequiresAuthentication(APITestCase):
         self.client.credentials(HTTP_AUTHORIZATION='Bearer a.b.c')
 
         with mock.patch('kallisti.authentication.JwtHandler') as handler:
-            handler.return_value.decode.return_value = {'sub': 'alice',
-                                                        'aud': 'kallisti'}
+            handler.return_value.decode.return_value = {
+                'sub': 'alice', 'aud': 'kallisti', 'exp': 4102444800}
             response = self.client.get(reverse('experiment-list'))
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -91,6 +91,18 @@ class TestChaosApiRequiresAuthentication(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
+    @override_settings(KALLISTI_AUTH_JWKS_URI='https://idp.example/jwks',
+                       KALLISTI_AUTH_JWT_AUDIENCE='kallisti')
+    def test_bearer_token_without_expiry_is_rejected(self):
+        self.client.credentials(HTTP_AUTHORIZATION='Bearer a.b.c')
+
+        with mock.patch('kallisti.authentication.JwtHandler') as handler:
+            handler.return_value.decode.return_value = {'sub': 'alice',
+                                                        'aud': 'kallisti'}
+            response = self.client.get(reverse('experiment-list'))
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
     @override_settings(KALLISTI_AUTH_JWKS_URI='',
                        KALLISTI_AUTH_JWKS_URL='https://idp.example/jwks',
                        KALLISTI_AUTH_JWT_AUDIENCE='kallisti')
@@ -98,8 +110,8 @@ class TestChaosApiRequiresAuthentication(APITestCase):
         self.client.credentials(HTTP_AUTHORIZATION='Bearer a.b.c')
 
         with mock.patch('kallisti.authentication.JwtHandler') as handler:
-            handler.return_value.decode.return_value = {'sub': 'alice',
-                                                        'aud': 'kallisti'}
+            handler.return_value.decode.return_value = {
+                'sub': 'alice', 'aud': 'kallisti', 'exp': 4102444800}
             response = self.client.get(reverse('experiment-list'))
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)

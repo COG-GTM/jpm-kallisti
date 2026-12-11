@@ -32,6 +32,8 @@ class JWTAuthentication(authentication.BaseAuthentication):
         if audience not in (token_audience if isinstance(token_audience, list)
                             else [token_audience]):
             raise AuthenticationFailed('Invalid token audience.')
+        if 'exp' not in claims:
+            raise AuthenticationFailed('Token has no expiry.')
 
         claim_key = getattr(settings, 'KALLISTI_CLAIM_USER_ID_KEY', 'sub')
         user_id = claims.get(claim_key)
