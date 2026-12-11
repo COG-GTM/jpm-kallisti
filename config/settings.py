@@ -166,6 +166,12 @@ KALLISTI_API_AUTH_CLASS = JWTAuthentication
 from kallisti.permissions import IsAuthenticatedUser  # noqa: E402
 KALLISTI_API_PERMISSION_CLASS = IsAuthenticatedUser
 
+# Applies to API views that do not set their own permission classes, such as
+# kallisticore's trial stop view.
+REST_FRAMEWORK = {
+    'DEFAULT_PERMISSION_CLASSES': ('kallisti.permissions.IsAuthenticatedUser',),
+}
+
 # module map
 KALLISTI_MODULE_MAP = {
     'cf': 'kallisticore.modules.cloud_foundry',

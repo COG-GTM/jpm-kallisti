@@ -107,6 +107,18 @@ class TestChaosApiRequiresAuthentication(APITestCase):
                                         'kallisti')
 
 
+    def test_trial_stop_denies_anonymous_user_from_auth_class(self):
+        anonymous = (KallistiUser('anonymous_user'), None)
+
+        with mock.patch.object(JWTAuthentication, 'authenticate',
+                               return_value=anonymous):
+            response = self.client.put(
+                reverse('trial-stop', args=['00000000-0000-0000-0000-'
+                                            '000000000000']))
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+
 class TestIsAuthenticatedUser(APITestCase):
 
     def _has_permission(self, user):
