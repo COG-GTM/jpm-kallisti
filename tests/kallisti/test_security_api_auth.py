@@ -91,6 +91,22 @@ class TestChaosApiRequiresAuthentication(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
 
+    @override_settings(KALLISTI_AUTH_JWKS_URI='',
+                       KALLISTI_AUTH_JWKS_URL='https://idp.example/jwks',
+                       KALLISTI_AUTH_JWT_AUDIENCE='kallisti')
+    def test_legacy_jwks_url_setting_is_used(self):
+        self.client.credentials(HTTP_AUTHORIZATION='Bearer a.b.c')
+
+        with mock.patch('kallisti.authentication.JwtHandler') as handler:
+            handler.return_value.decode.return_value = {'sub': 'alice',
+                                                        'aud': 'kallisti'}
+            response = self.client.get(reverse('experiment-list'))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        handler.assert_called_once_with('https://idp.example/jwks',
+                                        'kallisti')
+
+
 class TestIsAuthenticatedUser(APITestCase):
 
     def _has_permission(self, user):

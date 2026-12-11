@@ -11,7 +11,8 @@ class JWTAuthentication(authentication.BaseAuthentication):
     not configured."""
 
     def authenticate(self, request):
-        jwks_uri = getattr(settings, 'KALLISTI_AUTH_JWKS_URI', '')
+        jwks_uri = getattr(settings, 'KALLISTI_AUTH_JWKS_URI', '') or \
+            getattr(settings, 'KALLISTI_AUTH_JWKS_URL', '')
         audience = getattr(settings, 'KALLISTI_AUTH_JWT_AUDIENCE', '')
         if not (jwks_uri and audience):
             raise AuthenticationFailed(
