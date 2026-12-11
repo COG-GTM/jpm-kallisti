@@ -23,12 +23,17 @@ class JWTAuthentication(authentication.BaseAuthentication):
             raise AuthenticationFailed('Invalid user token.')
 
         try:
-            claims = JwtHandler(jwks_uri, audience).decode(access_token)
+            claims = JwtHandler(jwks_uri, audience).decode(access_token) or {}
         except Exception as e:
             raise AuthenticationFailed(str(e))
 
+        token_audience = claims.get('aud')
+        if audience not in (token_audience if isinstance(token_audience, list)
+                            else [token_audience]):
+            raise AuthenticationFailed('Invalid token audience.')
+
         claim_key = getattr(settings, 'KALLISTI_CLAIM_USER_ID_KEY', 'sub')
-        user_id = claims.get(claim_key) if claims else None
+        user_id = claims.get(claim_key)
         if not user_id:
             raise AuthenticationFailed('Cannot check user token.')
         return KallistiUser(user_id=user_id, claims=claims), None

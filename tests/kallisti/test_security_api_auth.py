@@ -69,12 +69,24 @@ class TestChaosApiRequiresAuthentication(APITestCase):
         self.client.credentials(HTTP_AUTHORIZATION='Bearer a.b.c')
 
         with mock.patch('kallisti.authentication.JwtHandler') as handler:
-            handler.return_value.decode.return_value = {'sub': 'alice'}
+            handler.return_value.decode.return_value = {'sub': 'alice',
+                                                        'aud': 'kallisti'}
             response = self.client.get(reverse('experiment-list'))
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         handler.assert_called_once_with('https://idp.example/jwks',
                                         'kallisti')
+
+    @override_settings(KALLISTI_AUTH_JWKS_URI='https://idp.example/jwks',
+                       KALLISTI_AUTH_JWT_AUDIENCE='kallisti')
+    def test_bearer_token_without_audience_is_rejected(self):
+        self.client.credentials(HTTP_AUTHORIZATION='Bearer a.b.c')
+
+        with mock.patch('kallisti.authentication.JwtHandler') as handler:
+            handler.return_value.decode.return_value = {'sub': 'alice'}
+            response = self.client.get(reverse('experiment-list'))
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
 
 class TestIsAuthenticatedUser(APITestCase):
