@@ -169,7 +169,8 @@ KALLISTI_API_PERMISSION_CLASS = IsAuthenticatedUser
 # Applies to API views that do not set their own permission classes, such as
 # kallisticore's trial stop view.
 REST_FRAMEWORK = {
-    'DEFAULT_PERMISSION_CLASSES': ('kallisti.permissions.IsAuthenticatedUser',),
+    'DEFAULT_PERMISSION_CLASSES': (
+        'kallisti.permissions.IsAuthenticatedUser',),
 }
 
 # module map

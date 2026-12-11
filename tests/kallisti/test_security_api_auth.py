@@ -90,7 +90,6 @@ class TestChaosApiRequiresAuthentication(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
-
     @override_settings(KALLISTI_AUTH_JWKS_URI='',
                        KALLISTI_AUTH_JWKS_URL='https://idp.example/jwks',
                        KALLISTI_AUTH_JWT_AUDIENCE='kallisti')
@@ -105,7 +104,6 @@ class TestChaosApiRequiresAuthentication(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         handler.assert_called_once_with('https://idp.example/jwks',
                                         'kallisti')
-
 
     def test_trial_stop_denies_anonymous_user_from_auth_class(self):
         anonymous = (KallistiUser('anonymous_user'), None)
