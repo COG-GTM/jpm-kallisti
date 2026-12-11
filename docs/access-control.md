@@ -42,7 +42,8 @@ the list below:
 * `KALLISTI_AUTH_URL`: OAuth2 authentication endpoinit.
 * `KALLISTI_AUTH_TOKEN_NAME`: OAuth2 token parameter name. (for `x-tokenName`)
 * `KALLISTI_AUTH_CLIENT_ID`: OAuth2 client ID.
-* `KALLISTI_AUTH_CLIENT_SECRET`: OAuth2 client secret.
+* `KALLISTI_AUTH_CLIENT_SECRET`: OAuth2 client secret. It is embedded in the
+  public Swagger UI page, so use a public client and leave this empty.
 
 ## Custom Authentication Class
 
