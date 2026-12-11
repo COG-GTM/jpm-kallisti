@@ -1,3 +1,4 @@
+from types import SimpleNamespace
 from unittest import mock
 
 from django.conf import settings
@@ -156,3 +157,6 @@ class TestIsAuthenticatedUser(APITestCase):
 
     def test_identified_kallisti_user_is_allowed(self):
         self.assertTrue(self._has_permission(KallistiUser('alice')))
+
+    def test_custom_principal_with_user_id_is_allowed(self):
+        self.assertTrue(self._has_permission(SimpleNamespace(user_id='bob')))
