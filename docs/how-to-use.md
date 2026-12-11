@@ -73,6 +73,7 @@ You can authorize yourself by using the authorization prompt after clicking the
 `Authorize` button on the right top of Swagger UI. This step is required:
 Kallisti API rejects unauthenticated requests, so set up
 [access control](access-control.md) first, including for local testing.
+`Authorize` needs `KALLISTI_AUTH_JWT_TOKEN_URL` to get a token.
 
 ##### Create an Experiment
 

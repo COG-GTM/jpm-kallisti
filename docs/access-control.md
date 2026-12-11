@@ -34,8 +34,9 @@ are set:
 * `KALLISTI_AUTH_JWT_AUDIENCE`: Audience for the token to be verified on. For
   OIDC this is usually the client ID.
   
-Additional parameters can be used in the same `settings.py` file as below for
-configuring the authentication on Swagger UI:
+To get a token from the `Authorize` button on Swagger UI, also set
+`KALLISTI_AUTH_JWT_TOKEN_URL` and the client settings your provider needs from
+the list below:
 
 * `KALLISTI_AUTH_JWT_TOKEN_URL`: OAuth2 token endpoint.
 * `KALLISTI_AUTH_URL`: OAuth2 authentication endpoinit.
