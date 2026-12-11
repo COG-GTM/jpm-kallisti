@@ -24,8 +24,8 @@ class JWTAuthentication(authentication.BaseAuthentication):
 
         try:
             claims = JwtHandler(jwks_uri, audience).decode(access_token) or {}
-        except Exception as e:
-            raise AuthenticationFailed(str(e))
+        except Exception:
+            raise AuthenticationFailed('Invalid user token.')
 
         token_audience = claims.get('aud')
         if audience not in (token_audience if isinstance(token_audience, list)

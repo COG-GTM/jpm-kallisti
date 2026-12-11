@@ -58,10 +58,12 @@ class TestChaosApiRequiresAuthentication(APITestCase):
         self.client.credentials(HTTP_AUTHORIZATION='Bearer a.b.c')
 
         with mock.patch('kallisti.authentication.JwtHandler') as handler:
-            handler.return_value.decode.side_effect = Exception('bad token')
+            handler.return_value.decode.side_effect = Exception(
+                'GET http://jwks.internal/keys?secret=x failed')
             response = self.client.get(reverse('experiment-list'))
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(response.data['detail'], 'Invalid user token.')
 
     @override_settings(KALLISTI_AUTH_JWKS_URI='https://idp.example/jwks',
                        KALLISTI_AUTH_JWT_AUDIENCE='kallisti')
